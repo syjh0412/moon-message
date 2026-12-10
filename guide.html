@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달이 전해 준 메시지 사용 안내</title>
+<meta name="claude:search" content="달 카드 뽑기 수업용 웹앱 '달이 전해 준 메시지'를 선생님께 소개하는 안내 페이지입니다. 수업 흐름, 카드 뽑는 네 가지 방식, 엽서 내려받기와 인쇄, 학생 글을 구글 시트로 모으는 설정 방법을 화면 사진과 함께 읽습니다. 밝은 바탕에 남색과 금색을 쓴 문서형 페이지이며 사용 설명서, 교사용 가이드로도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 설계: 한 단으로 읽는 문서. 본문 폭 약 46em, 화면 사진은 본문보다 조금 넓게. 남색 글자에 금색 포인트. */
+:root{--bg:#f7f5ee;--card:#ffffff;--ink:#1a1d3d;--mute:#5b5f80;--gold:#9a7417;--navy:#151a45;--line:#ddd6c2;
+--disp:'Gowun Batang','Nanum Myeongjo','Noto Serif KR',serif;--body:'Gowun Dodum','Noto Sans KR','Apple SD Gothic Neo',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f2e;--card:#151a45;--ink:#f3ecd8;--mute:#a9add0;--gold:#e3c77a;--navy:#060818;--line:#2e3468;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0f2e;--card:#151a45;--ink:#f3ecd8;--mute:#a9add0;--gold:#e3c77a;--navy:#060818;--line:#2e3468;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.75;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3{font-family:var(--disp);line-height:1.35;text-wrap:balance}
+h2{font-size:1.55rem;margin:3.2rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+h3{font-size:1.15rem;margin:0 0 .3rem}
+p{margin:.6rem 0;max-width:44em}
+a{color:var(--gold)}
+img{max-width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--disp);color:var(--gold);white-space:nowrap}
+.scroll{overflow-x:auto}
+code{font-size:.9em;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;word-break:break-all}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;font-size:11pt}h2{break-after:avoid}.step,figure{break-inside:avoid}.btn{border:1px solid #999}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{padding:56px 0 8px}
+header .eyebrow{color:var(--gold);letter-spacing:.08em;font-size:.9rem}
+header h1{font-size:clamp(2rem,6vw,3.1rem);margin:.3rem 0 1rem}
+header .lead{font-size:1.15rem;max-width:36em}
+.btn{display:inline-block;font-family:var(--disp);font-weight:700;text-decoration:none;background:var(--navy);color:#f3ecd8;padding:.7rem 1.5rem;border-radius:999px;margin:.8rem .5rem 0 0}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.url{color:var(--mute);font-size:.9rem;word-break:break-all}
+.hero{margin-top:28px}
+</style>
+<header>
+  <div class="eyebrow">선생님용 안내</div>
+  <h1>달이 전해 준 메시지</h1>
+  <p class="lead">달의 위상과 별자리를 그린 카드 40장 가운데 한 장을 뽑아 읽고, 짝과 마음을 나누는 수업용 웹앱입니다. 달의 위상 단원을 마치는 시간이나 학년 말에, 아이들이 서로의 마음을 달래는 활동으로 씁니다.</p>
+  <a class="btn" href="https://syjh0412.github.io/moon-message/">앱 열기</a>
+  <p class="url">주소: https://syjh0412.github.io/moon-message/</p>
+  <img class="hero" src="guide/1cover.jpg" alt="앱 표지 화면. 왼쪽에 제목과 시작 버튼, 오른쪽에 달 카드 세 장이 부채꼴로 놓여 있다." width="1200" height="675">
+</header>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:1rem}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.facts b{display:block;font-family:var(--disp);color:var(--gold);font-size:.9rem}
+</style>
+<h2>한눈에 보기</h2>
+<div class="facts">
+  <div><b>대상</b>중학교 1학년, 달의 위상 단원 마무리 또는 학년 말</div>
+  <div><b>시간</b>20~30분</div>
+  <div><b>준비</b>학생 기기(태블릿·크롬북·휴대폰) 또는 전자칠판 한 대</div>
+  <div><b>설치·가입</b>필요 없음. 주소만 열면 됩니다</div>
+  <div><b>저장</b>기본은 아무것도 저장하지 않음</div>
+</div>
+<p>이 카드는 미래를 맞히는 점이 아니라 요즘의 내 마음을 비춰 보는 거울이라는 안내가 표지에 들어 있습니다. 수업을 열 때 이 점을 한 번 짚어 주시면 좋습니다.</p>
+
+<style>
+.step{display:grid;grid-template-columns:3rem 1fr;gap:0 14px;margin:2rem 0}
+.step .n{font-family:var(--disp);font-weight:700;font-size:2rem;color:var(--gold);line-height:1.2}
+.step img{margin-top:.8rem}
+.step .time{color:var(--mute);font-size:.9rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:.8rem}
+.pair img{margin:0}
+@media (max-width:560px){.step{grid-template-columns:2rem 1fr}.pair{grid-template-columns:1fr}}
+</style>
+<h2>수업 흐름</h2>
+<p>아래는 학생이 각자 기기로 할 때의 순서입니다. 시간은 어림이니 학급에 맞게 조절하세요.</p>
+
+<div class="step"><div class="n">1</div><div>
+  <h3>숨 고르기 <span class="time">· 2분</span></h3>
+  <p>‘달빛 아래로 들어가기’를 누르면 세 가지를 안내합니다. 숨을 세 번 쉬고, 새 학년을 앞둔 나를 떠올리고, 누구를 위해 뽑을지 정합니다. ‘달과 함께 숨 쉬기’를 누르면 달이 커졌다 작아지는 것에 맞춰 4초씩 세 번 호흡합니다.</p>
+  <img src="guide/2ready.jpg" alt="숨 고르기 화면. 세 단계 안내와 뽑는 방식 네 가지 버튼이 있다." width="1200" height="675" loading="lazy">
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+  <h3>카드 뽑기 <span class="time">· 2분</span></h3>
+  <p>뒤집힌 40장 가운데 마음이 끌리는 한 장을 고릅니다. 고른 카드가 금빛으로 빛난 뒤 천천히 뒤집힙니다. 카드 순서는 들어올 때마다 새로 섞입니다.</p>
+  <img src="guide/3draw.jpg" alt="카드 고르기 화면. 뒷면이 보이는 카드 40장이 열 줄 네 단으로 놓여 있다." width="1200" height="675" loading="lazy">
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+  <h3>카드 읽기 <span class="time">· 5분</span></h3>
+  <p>위쪽 탭을 차례로 넘기며 읽습니다. 달의 메시지, 이렇게 해 봐요(실천 세 가지), 달의 속삭임, 또 이런 뜻 순서입니다. 화살표 버튼이나 키보드 ←/→로 넘깁니다. 위상·일식·월식 카드에는 ‘달 과학’ 한 줄 설명이 붙어 있습니다.</p>
+  <img src="guide/4read.jpg" alt="카드 읽기 화면. 왼쪽에 보름달 카드, 오른쪽에 달의 메시지가 보인다." width="1200" height="675" loading="lazy">
+</div></div>
+
+<div class="step"><div class="n">4</div><div>
+  <h3>짝과 마음 나누기 <span class="time">· 8분</span></h3>
+  <p>말하는 사람은 카드를 짝에게 보여 주며 떠오른 일을 이야기하고, 마음에 닿은 한 문장을 읽어 줍니다. 듣는 사람은 끝까지 듣고 따뜻한 한마디를 말로 건넵니다. 그다음 역할을 바꿉니다. 화면에 “말하고 싶지 않은 이야기는 하지 않아도 괜찮아요”라는 안내가 있습니다.</p>
+  <img src="guide/5share.jpg" alt="마음 나누기 화면. 말하는 사람과 듣는 사람의 할 일이 나뉘어 있다." width="1200" height="675" loading="lazy">
+</div></div>
+
+<div class="step"><div class="n">5</div><div>
+  <h3>한 줄 엽서 <span class="time">· 5분</span></h3>
+  <p>카드를 읽고 난 지금 내 마음을 낱말 단추에서 두 개까지 고르고, 달이 나에게 해 준 말을 한 줄로 씁니다. ‘달빛 엽서로 보기’를 누르면 카드와 글이 한 화면에 떠서 짝에게 보여 줄 수 있습니다.</p>
+  <div class="pair">
+    <img src="guide/6line.jpg" alt="한 줄 엽서 화면. 마음 낱말 단추와 한 줄 입력칸이 있다." width="1200" height="675" loading="lazy">
+    <img src="guide/7post.jpg" alt="달빛 엽서 화면. 카드 그림 옆에 달의 한마디와 학생이 쓴 글이 보인다." width="1200" height="675" loading="lazy">
+  </div>
+</div></div>
+
+<div class="step"><div class="n">6</div><div>
+  <h3>간직하기 <span class="time">· 선택</span></h3>
+  <p>엽서 화면에서 ‘이미지로 내려받기’를 누르면 그림 파일 한 장으로 저장되고, ‘인쇄하기’를 누르면 잉크를 아끼는 흰 바탕 엽서가 A4에 인쇄됩니다. 집에서 가족과 같은 카드를 다시 열어 응원을 주고받으라는 안내도 엽서에 들어 있습니다.</p>
+  <img src="guide/8image.jpg" alt="내려받은 엽서 이미지. 카드 그림 아래에 달의 한마디, 학생의 한 줄, 고른 마음이 적혀 있다." width="540" height="750" loading="lazy" style="max-width:270px">
+</div></div>
+
+<h2>카드를 뽑는 네 가지 방식</h2>
+<div class="scroll"><table>
+  <tr><th>방식</th><th>어떻게 쓰나</th></tr>
+  <tr><td>나를 위한 한 장</td><td>요즘의 나를 떠올리며 한 장을 뽑습니다. 기본 방식입니다.</td></tr>
+  <tr><td>친구에게 건네는 한 장</td><td>짝을 떠올리며 뽑아, 짝에게 직접 읽어 주고 응원 한 줄을 씁니다.</td></tr>
+  <tr><td>세 장 뽑기</td><td>지나온 나, 지금의 나, 다가올 나 순서로 세 장을 뽑아 이어서 읽습니다.</td></tr>
+  <tr><td>우리 반 카드</td><td>전자칠판에 띄워 한 장을 다 같이 읽습니다. 글씨가 커지고 입력칸은 나오지 않습니다. 수업을 여는 활동으로 좋습니다.</td></tr>
+</table></div>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:1rem}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.95rem}
+</style>
+<h2>그 밖의 기능</h2>
+<div class="feat">
+  <div><h3>오늘 밤의 달 카드</h3>접속한 날의 달 위상을 계산해 여덟 장의 위상 카드 가운데 맞는 카드를 엽니다.</div>
+  <div><h3>카드 40장 보기</h3>모든 카드를 한 화면에서 보고, 원하는 카드를 바로 열어 읽습니다.</div>
+  <div><h3>소리 켜기</h3>잔잔한 배경음과 카드를 고르고 뒤집을 때의 효과음이 납니다. 처음에는 꺼져 있습니다.</div>
+  <div><h3>읽어 주기</h3>지금 보이는 글을 기기의 한국어 음성으로 읽어 줍니다.</div>
+  <div><h3>전체 화면</h3>전자칠판에 띄울 때 주소창 없이 꽉 차게 봅니다.</div>
+</div>
+<img src="guide/9gallery.jpg" alt="카드 40장 보기 화면. 달 위상, 별자리, 일식과 월식 카드가 나란히 보인다." width="1200" height="675" loading="lazy" style="margin-top:1.2rem">
+
+<h2>학생이 쓴 글을 모으고 싶을 때 (선택)</h2>
+<p>위 주소로 그냥 쓰면 학생이 쓴 글은 어디에도 남지 않습니다. 글을 읽어 보고 싶은 선생님만 본인 구글 시트를 연결해 <b>학급용 주소</b>를 만들어 쓰시면 됩니다. 코드를 고치거나 따로 설치할 것은 없습니다.</p>
+<ol>
+  <li>앱 표지 아래의 <b>선생님용 설정 · 학생 글 모으기</b>를 엽니다.</li>
+  <li>새 구글 시트를 만들고, 확장 프로그램 → Apps Script에 설정 화면의 코드를 붙여넣어 저장합니다.</li>
+  <li>배포 → 새 배포에서 유형 ‘웹 앱’, 실행 ‘나’, 액세스 권한 ‘모든 사용자’로 배포합니다.</li>
+  <li>나온 웹 앱 주소를 설정 화면에 붙여넣으면 학급용 주소가 만들어집니다. 이 주소를 학생에게 줍니다.</li>
+</ol>
+<img src="guide/10setup.jpg" alt="선생님용 설정 화면. 순서 안내, 붙여넣을 코드, 웹 앱 주소 입력칸이 있다." width="1200" height="675" loading="lazy">
+<p>학급용 주소로 들어온 학생에게는 ‘한 줄 엽서’ 탭에 반·번호 칸과 <b>선생님께 보내기</b> 버튼이 나타납니다. 학생이 이 버튼을 누른 글만 선생님의 시트에 시각, 반, 번호, 카드, 쓴 글, 뽑기 방식, 고른 마음으로 쌓입니다. 글은 그 선생님의 시트로만 갑니다.</p>
+<p>속마음을 쓰는 활동이니, 선생님이 읽는다는 것을 수업 전에 학생에게 미리 알려 주세요. 그리고 첫 수업 전에 직접 한 번 보내 시트에 줄이 생기는지 확인해 주세요. 배포 설정이 틀려도 학생 화면에는 “보냈어요”라고 뜹니다.</p>
+
+<h2>알아 두실 점</h2>
+<ul>
+  <li><b>내려받기와 인쇄</b>는 컴퓨터 크롬에서 확인했습니다. 아이패드와 휴대폰에서는 아직 확인하지 못했으니 수업 전에 학생 기기로 한 번 눌러 봐 주세요.</li>
+  <li><b>오늘 밤의 달 카드</b>는 평균 주기(29.53일)로 어림한 것이라 실제와 반나절쯤 다를 수 있습니다. 위상이 바뀌는 날에는 옆 카드가 나올 수 있습니다.</li>
+  <li><b>읽어 주기</b>의 목소리는 기기마다 다르고, 한국어 음성이 없는 기기에서는 소리가 나지 않을 수 있습니다.</li>
+  <li><b>별자리 그림</b>은 실제 별 배치를 단순하게 줄인 선 그림입니다.</li>
+  <li>화면이 예전 모습으로 보이면 <b>새로 고침</b>을 한 번 해 주세요.</li>
+</ul>
+
+<h2>원자료와 달라진 점</h2>
+<p>카드 글은 허성연 수석선생님의 ‘달아 달아 프로젝트’ 중학생용 자료를 화면 한 장에 들어가도록 줄여 다시 쓴 것입니다. 달 이름 몇 개는 과학 용어와 영문 이름에 맞춰 다듬었습니다.</p>
+<div class="scroll"><table>
+  <tr><th>번호</th><th>원자료</th><th>앱</th></tr>
+  <tr><td>1</td><td>초승달 New Moon</td><td>삭 · 새 달</td></tr>
+  <tr><td>4</td><td>뚱상현달</td><td>차오르는 볼록달</td></tr>
+  <tr><td>6</td><td>분산하는 달</td><td>기우는 볼록달</td></tr>
+  <tr><td>7</td><td>하현달 (영문 Disseminating)</td><td>하현달 Last Quarter</td></tr>
+  <tr><td>35</td><td>상현달 Waxing Moon</td><td>차오르는 달</td></tr>
+  <tr><td>36</td><td>쇠퇴하는 달 (영문 Waxing)</td><td>기우는 달 Waning Moon</td></tr>
+  <tr><td>37</td><td>무의미한 달</td><td>쉬어 가는 달</td></tr>
+  <tr><td>38</td><td>주요 달 (영문 Void-of-Course)</td><td>앞장서는 달 Cardinal Moon</td></tr>
+</table></div>
+<p>원자료에 소개된 활동지(오레오 달 위상, 달 달력)와 여러 장 배열법 가운데, 앱에는 세 장 뽑기만 넣었습니다.</p>
+
+<h2>출처</h2>
+<ul>
+  <li>카드 원작: 야스민 볼랜드 「문올로지 오라클 카드」</li>
+  <li>수업과 카드 글: 덕산중 허성연 수석교사 ‘달아 달아 프로젝트’</li>
+  <li>그림: 이 앱을 위해 새로 그림</li>
+  <li>만든 이: 신연</li>
+</ul>
+<p><a class="btn" href="https://syjh0412.github.io/moon-message/">앱 열기</a></p>
+
+</main>
+</body>
+</html>

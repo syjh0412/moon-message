@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <p class="lead">달은 매일 모양을 바꾸지만, 한 번도 사라진 적은 없어요. 오늘 달이 내 마음에 건네는 말을 한 장 뽑아 읽어 봅니다.</p>
     <p class="note">이 카드는 미래를 맞히는 점이 아니에요. 요즘의 내 마음을 비춰 보는 거울이에요.</p>
     <div style="display:flex;gap:calc(var(--u)*18);flex-wrap:wrap"><button class="btn" id="b-start">달빛 아래로 들어가기</button><button class="btn ghost" id="b-today">오늘 밤의 달 카드</button></div>
-    <button class="btn ghost small" id="b-setup">선생님용 설정 · 학생 글 모으기</button>
+    <div id="teacher-row" style="display:flex;gap:calc(var(--u)*14);flex-wrap:wrap"><a class="btn ghost small" href="guide.html" style="text-decoration:none">선생님용 사용 안내</a><button class="btn ghost small" id="b-setup">선생님용 설정 · 학생 글 모으기</button></div>
     <p class="credit">카드 원작: 야스민 볼랜드 「문올로지 오라클 카드」 · 수업과 카드 글: 덕산중 허성연 수석교사 ‘달아 달아 프로젝트’ 자료를 화면에 맞게 줄여 다시 씀 · 그림: 이 앱을 위해 새로 그림 · <span style="white-space:nowrap">만든 이: 신연</span></p>
   </div>
   <div id="fan" aria-hidden="true"></div>
@@ -634,7 +634,7 @@ $('#b-speak').onclick=()=>{
 /* ── 선생님용 설정: 웹 앱 URL에서 배포 ID를 뽑아 학급용 주소(?s=ID)를 만든다 ── */
 function copyText(t,btn){const done=()=>{const o=btn.textContent;btn.textContent='복사했어요';setTimeout(()=>btn.textContent=o,1500)};try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(e){}}
 $('#b-setup').onclick=()=>{closeSheets();$('#setup').classList.add('on')};
-if(SHEET)$('#b-setup').style.display='none'; /* 학급용 주소로 들어온 학생에게는 설정 버튼을 보이지 않는다 */
+if(SHEET)$('#teacher-row').style.display='none'; /* 학급용 주소로 들어온 학생에게는 설정 버튼을 보이지 않는다 */
 $('#b-copy-code').onclick=()=>copyText($('#gas-code').textContent,$('#b-copy-code'));
 $('#gas-url').oninput=()=>{const m=$('#gas-url').value.trim().match(/^https:\/\/script\.google\.com\/macros\/s\/([\w-]{20,})\/exec/),o=$('#class-link');
   if(m){o.textContent=location.origin+location.pathname+'?s='+m[1];$('#b-copy-link').disabled=false}else{o.textContent=$('#gas-url').value?'웹 앱 URL 모양이 아니에요. …/exec 로 끝나는 주소를 붙여넣어 주세요.':'';$('#b-copy-link').disabled=true}};
