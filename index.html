@@ -93,7 +93,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   <h2>카드를 뽑기 전에, 잠깐 숨 고르기</h2>
   <ol>
     <li><b>하나</b>숨을 천천히 세 번 들이쉬고 내쉬어요.<button class="btn ghost small" id="b-breath" style="display:block;margin-top:calc(var(--u)*16)">달과 함께 숨 쉬기</button></li>
-    <li><b>둘</b>요즘의 나를 떠올려요. 설레는 것 하나, 걱정되는 것 하나.</li>
+    <li><b>둘</b>지금 내 마음에 가장 크게 자리한 일을 하나 떠올려요. 시험, 새 학년, 중요한 결정, 친구 사이. 무엇이든 좋아요.</li>
     <li><b>셋</b>누구의 마음을 위해 뽑을지 정해요.</li>
   </ol>
   <div class="modes">
@@ -466,7 +466,7 @@ function deal(){
   st.spread=[];drawHead();
 }
 function drawHead(){
-  $('#draw-h').textContent=st.mode==='three'?`‘${POS[st.spread.length]}’ 카드를 골라요 (${st.spread.length+1}/3)`:st.mode==='class'?'우리 반에게 달이 건네는 한 장을 골라요':st.mode==='me'?'요즘의 나를 떠올리며, 마음이 끌리는 한 장을 골라요':'친구를 떠올리며, 친구에게 건넬 한 장을 골라요';
+  $('#draw-h').textContent=st.mode==='three'?`‘${POS[st.spread.length]}’ 카드를 골라요 (${st.spread.length+1}/3)`:st.mode==='class'?'우리 반에게 달이 건네는 한 장을 골라요':st.mode==='me'?'마음에 품은 그 일을 떠올리며, 끌리는 한 장을 골라요':'친구를 떠올리며, 친구에게 건넬 한 장을 골라요';
 }
 function openCard(i,flip,keep,today){
   if(!keep){st.spread=[i];st.pos=0;st.line='';st.feel=[]}
