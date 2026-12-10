@@ -146,10 +146,31 @@ header .lead{font-size:1.15rem;max-width:36em}
 <p>위 주소로 그냥 쓰면 학생이 쓴 글은 어디에도 남지 않습니다. 글을 읽어 보고 싶은 선생님만 본인 구글 시트를 연결해 <b>학급용 주소</b>를 만들어 쓰시면 됩니다. 코드를 고치거나 따로 설치할 것은 없습니다.</p>
 <ol>
   <li>선생님용 주소 <a href="https://syjh0412.github.io/moon-message/?teacher" target="_blank" rel="noopener">https://syjh0412.github.io/moon-message/?teacher</a> 로 들어갑니다. 첫 화면의 ‘달빛 아래로 들어가기’ 버튼 바로 밑에 작은 버튼 두 개가 새로 보입니다. 그중 <b>선생님용 설정 · 학생 글 모으기</b>를 누릅니다.</li>
-  <li>새 구글 시트를 만들고, 확장 프로그램 → Apps Script에 설정 화면의 코드를 붙여넣어 저장합니다.</li>
+  <li>새 구글 시트를 만들고, 확장 프로그램 → Apps Script에 원래 있던 내용을 지우고 아래 코드를 붙여넣어 저장합니다.</li>
   <li>배포 → 새 배포에서 유형 ‘웹 앱’, 실행 ‘나’, 액세스 권한 ‘모든 사용자’로 배포합니다.</li>
   <li>나온 웹 앱 주소를 설정 화면에 붙여넣으면 학급용 주소가 만들어집니다. 이 주소를 학생에게 줍니다.</li>
 </ol>
+<style>
+.codebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:1rem 0}
+.codebox .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.codebox b{font-family:var(--disp)}
+.codebox button{font:inherit;font-family:var(--disp);font-weight:700;cursor:pointer;background:var(--navy);color:#f3ecd8;border:0;border-radius:999px;padding:.45rem 1.2rem}
+.codebox pre{margin:0;font-size:.82rem;line-height:1.55;overflow-x:auto;white-space:pre;user-select:all}
+@media print{.codebox button{display:none}.codebox pre{white-space:pre-wrap;word-break:break-all}}
+</style>
+<div class="codebox">
+  <div class="bar"><b>2번에서 붙여넣을 코드</b><button type="button" id="copy-gas">코드 복사</button></div>
+  <pre id="gas">function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식', '마음']);
+  var t = String(d.line || '').slice(0, 200);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;
+  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || ''), String(d.feel || '')]);
+  return ContentService.createTextOutput('ok');
+}</pre>
+</div>
+<p>앱의 설정 화면에도 같은 코드와 복사 버튼이 있습니다. 아래는 그 화면의 모습입니다.</p>
 <img src="guide/10setup.jpg" alt="선생님용 설정 화면. 순서 안내, 붙여넣을 코드, 웹 앱 주소 입력칸이 있다." width="1200" height="675" loading="lazy">
 <p>학급용 주소로 들어온 학생에게는 ‘한 줄 엽서’ 탭에 반·번호 칸과 <b>선생님께 보내기</b> 버튼이 나타납니다. 학생이 이 버튼을 누른 글만 선생님의 시트에 시각, 반, 번호, 카드, 쓴 글, 뽑기 방식, 고른 마음으로 쌓입니다. 글은 그 선생님의 시트로만 갑니다.</p>
 <p>속마음을 쓰는 활동이니, 선생님이 읽는다는 것을 수업 전에 학생에게 미리 알려 주세요. 그리고 첫 수업 전에 직접 한 번 보내 시트에 줄이 생기는지 확인해 주세요. 배포 설정이 틀려도 학생 화면에는 “보냈어요”라고 뜹니다.</p>
@@ -188,5 +209,12 @@ header .lead{font-size:1.15rem;max-width:36em}
 <p><a class="btn" href="https://syjh0412.github.io/moon-message/">앱 열기</a></p>
 
 </main>
+<script>
+document.getElementById('copy-gas').onclick=function(){
+  var b=this,t=document.getElementById('gas').textContent,done=function(){b.textContent='복사했어요';setTimeout(function(){b.textContent='코드 복사'},1500)};
+  var pick=function(){var r=document.createRange();r.selectNodeContents(document.getElementById('gas'));var g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='선택했어요. Ctrl+C로 복사하세요'};
+  try{navigator.clipboard.writeText(t).then(done,pick)}catch(e){pick()}
+};
+</script>
 </body>
 </html>
