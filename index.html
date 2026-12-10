@@ -106,7 +106,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #deck button{width:var(--w,100%);aspect-ratio:5/7;border-radius:8%/5.7%;background-size:cover;background-position:center;box-shadow:0 calc(var(--u)*6) calc(var(--u)*16) rgba(0,0,0,.5);transition:transform .25s,opacity .4s,box-shadow .25s;animation:deal .5s backwards}
 #deck button:hover{transform:scale(1.05) rotate(-2deg);box-shadow:0 0 calc(var(--u)*30) rgba(227,199,122,.55)}
 #deck.chosen button{opacity:.25}
-#deck button.pick{opacity:1;transform:scale(1.06);outline:2px solid var(--gold);box-shadow:0 0 calc(var(--u)*50) rgba(227,199,122,.9)}
+#deck.chosen button{transition:transform .25s,opacity 1s,box-shadow .25s}
+#deck button.pick{animation:glow 1.4s ease-in-out infinite;opacity:1;transform:scale(1.06);outline:2px solid var(--gold);box-shadow:0 0 calc(var(--u)*50) rgba(227,199,122,.9)}
 @keyframes deal{from{transform:translateY(40%) rotate(8deg);opacity:0}}
 @media (orientation:portrait){#deck{flex:none;grid-template-columns:repeat(5,1fr)}#deck button{width:100%}}
 </style>
@@ -121,13 +122,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <style>
 #v-read{gap:calc(var(--u)*70);align-items:stretch}
 #v-read .left{flex:0 0 calc(var(--u)*500);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*24);perspective:1600px}
-#flip{width:100%;position:relative;aspect-ratio:300/420;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.8,.3,1);transform:rotateY(180deg)}
+#flip{width:100%;position:relative;aspect-ratio:300/420;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.45,0,.2,1);transform:rotateY(180deg)}
 #flip.on{transform:none}
 #flip>*{position:absolute;inset:0;backface-visibility:hidden}
 #flip .back{transform:rotateY(180deg);border-radius:4.6%/3.3%;background-size:cover}
 #spread{display:flex;gap:calc(var(--u)*8);justify-content:center}
 #spread button{white-space:nowrap;font-size:max(11px,calc(var(--u)*22));padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:999px;border:1px solid var(--line);color:var(--mute)}
 #spread button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+#v-read .right{transition:opacity 1s ease,transform 1s ease}
+#v-read .right.wait{opacity:0;transform:translateY(calc(var(--u)*16));pointer-events:none}
+#v-read.on{animation:fadein .7s ease}
+@keyframes fadein{from{opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 calc(var(--u)*70) rgba(227,199,122,1)}}
 #v-read .right{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*22)}
 #tabs{display:flex;gap:calc(var(--u)*10);flex-wrap:wrap}
 #tabs button{font-size:max(13px,calc(var(--u)*26));padding:calc(var(--u)*10) calc(var(--u)*24);border-radius:999px;border:1px solid var(--line);color:var(--mute)}
@@ -376,7 +382,7 @@ function deal(){
   order.forEach((ci,k)=>{const b=document.createElement('button');b.style.backgroundImage=BACK;b.style.animationDelay=(k*18)+'ms';b.setAttribute('aria-label','뒤집힌 카드 '+(k+1));
     b.onclick=()=>{if(d.classList.contains('chosen')||b.classList.contains('pick'))return;b.classList.add('pick');
       if(st.mode==='three'){st.spread.push(ci);if(st.spread.length<3){drawHead();return}}else st.spread=[ci];
-      d.classList.add('chosen');setTimeout(()=>{st.pos=0;st.line='';openCard(st.spread[0],true,true)},650)};d.appendChild(b)});
+      d.classList.add('chosen');setTimeout(()=>{st.pos=0;st.line='';openCard(st.spread[0],'slow',true)},1500)};d.appendChild(b)});
   st.spread=[];drawHead();
 }
 function drawHead(){
@@ -389,7 +395,9 @@ function openCard(i,flip,keep){
   if(st.spread.length===3)POS.forEach((name,k)=>{const b=el('button',null,(k+1)+'. '+name);b.setAttribute('aria-pressed',k===st.pos);b.onclick=()=>{if(k===st.pos)return;st.pos=k;openCard(st.spread[k],true,true)};sp.appendChild(b)});
   $('#front').innerHTML=art(i);$('#back').style.backgroundImage=BACK;
   const f=$('#flip');show('v-read');
-  if(flip){f.classList.remove('on');void f.offsetWidth;setTimeout(()=>f.classList.add('on'),250)}else f.classList.add('on');
+  const right=$('#v-read .right');clearTimeout(st.t1);clearTimeout(st.t2);right.classList.remove('wait');
+  if(flip==='slow'){f.classList.remove('on');right.classList.add('wait');void f.offsetWidth;st.t1=setTimeout(()=>f.classList.add('on'),1100);st.t2=setTimeout(()=>right.classList.remove('wait'),2700)}
+  else if(flip){f.classList.remove('on');void f.offsetWidth;st.t1=setTimeout(()=>f.classList.add('on'),350)}else f.classList.add('on');
   renderTabs();
 }
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
