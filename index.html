@@ -195,7 +195,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
       <div class="mine" id="post-mine"></div>
       <div class="sig" id="post-sig"></div>
       <div class="sig">카드 번호와 이름을 기억해 두었다가, 집에서 가족과 함께 ‘카드 40장 보기’에서 다시 열어 읽고 응원 한마디를 주고받아 보세요.</div>
-      <div><button class="btn ghost small" data-close>닫기</button></div>
+      <div style="display:flex;gap:calc(var(--u)*14);flex-wrap:wrap"><button class="btn small" id="b-save">이미지로 내려받기</button><button class="btn ghost small" data-close>닫기</button></div>
+      <div class="sig" id="save-msg" aria-live="polite"></div>
     </div>
   </div>
 </div>
@@ -288,7 +289,7 @@ function moon(cx,cy,r,f,wax,o={}){
   }
   return s+'</g>';
 }
-function art(i){
+function art(i,bare){
   const c=CARDS[i],n=i+1,a=c[2],id='s'+(uid++),R=rng(n*977+13),G=id+'g';
   const pal=a.z!=null?PAL[a.z%4]:a.sp?SPAL[a.sp]:['#0b1036','#2e3486'];
   const glowC=a.sp==='lunar'?'#ff8a66':'#f7efd2';
@@ -304,7 +305,7 @@ function art(i){
     const mx=x=>r2(58+x*1.84),my=y=>r2(180+y*1.5),seen={};let ln='',st='';
     ZL[a.z].forEach(pl=>{ln+=`<polyline points="${pl.map(p=>mx(p[0])+','+my(p[1])).join(' ')}"/>`;pl.forEach(p=>{const key=p.join();if(seen[key])return;seen[key]=1;st+=`<circle cx="${mx(p[0])}" cy="${my(p[1])}" r="6" opacity=".16"/><circle cx="${mx(p[0])}" cy="${my(p[1])}" r="2.6"/>`})});
     b+=`<g fill="none" stroke="#f3e3a8" stroke-width="1" opacity=".7" stroke-linejoin="round">${ln}</g><g fill="#fff8dc">${st}</g>`;
-    b+=`<text x="268" y="40" text-anchor="middle" font-size="20" fill="#e3c77a" font-family="serif">${ZG[a.z]}︎</text>`;
+    b+=bare?'':`<text x="268" y="40" text-anchor="middle" font-size="20" fill="#e3c77a" font-family="serif">${ZG[a.z]}︎</text>`;
   }else if(a.sp==='solar'){
     b+=`<circle cx="150" cy="170" r="125" fill="url(#${id}c)"/>`;
     for(let k=0;k<18;k++){const t=k/18*Math.PI*2+R()*.2,l=24+R()*44;b+=`<line x1="${r2(150+66*Math.cos(t))}" y1="${r2(170+66*Math.sin(t))}" x2="${r2(150+(66+l)*Math.cos(t))}" y2="${r2(170+(66+l)*Math.sin(t))}" stroke="#fff3c4" stroke-width="1.3" opacity=".5" stroke-linecap="round"/>`}
@@ -332,7 +333,7 @@ function art(i){
     [258,278,298].forEach((y,k)=>{b+=`<path d="M10 ${y}Q60 ${y-18} 110 ${y}T210 ${y}T300 ${y-6}" fill="none" stroke="#e3c77a" stroke-width="${1.4-k*.3}" opacity="${.6-k*.15}"/>`});
   }
   const h1=r2(14+R()*22),h2=r2(10+R()*24);
-  return `<svg class="art" viewBox="0 0 300 420" role="img" aria-label="${n}번 ${c[0]} 카드 그림"><defs>`+
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="art" viewBox="0 0 300 420" role="img" aria-label="${n}번 ${c[0]} 카드 그림"><defs>`+
   `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient>`+
   `<radialGradient id="${G}"><stop offset=".3" stop-color="${glowC}" stop-opacity=".55"/><stop offset="1" stop-color="${glowC}" stop-opacity="0"/></radialGradient>`+
   `<radialGradient id="${id}c"><stop offset=".42" stop-color="#fff" stop-opacity=".95"/><stop offset=".62" stop-color="#ffd98a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>`+
@@ -340,10 +341,10 @@ function art(i){
   `<rect width="300" height="420" fill="url(#${id}b)"/>${b}`+
   `<path d="M0 346C60 ${346-h1} 110 356 160 338S250 ${346-h2} 300 340V420H0Z" fill="#060918" opacity=".85"/>`+
   `<rect y="356" width="300" height="64" fill="#060818" opacity=".82"/>`+
-  `<rect x="7" y="7" width="286" height="406" rx="13" fill="none" stroke="#e3c77a" stroke-width="1.2" opacity=".8"/><rect x="12" y="12" width="276" height="396" rx="9" fill="none" stroke="#e3c77a" stroke-width=".5" opacity=".5"/>`+
+  `<rect x="7" y="7" width="286" height="406" rx="13" fill="none" stroke="#e3c77a" stroke-width="1.2" opacity=".8"/><rect x="12" y="12" width="276" height="396" rx="9" fill="none" stroke="#e3c77a" stroke-width=".5" opacity=".5"/>`+(bare?'</svg>':
   `<text x="30" y="40" font-size="15" fill="#e3c77a" font-family="'Gowun Batang',serif" font-weight="700">${String(n).padStart(2,'0')}</text>`+
   `<text x="150" y="386" text-anchor="middle" font-size="21" fill="#f3ecd8" font-family="'Gowun Batang',serif" font-weight="700">${c[0]}</text>`+
-  `<text x="150" y="403" text-anchor="middle" font-size="9" fill="#a9add0" letter-spacing="1.6" font-family="'Gowun Dodum',sans-serif">${c[1].toUpperCase()}</text></svg>`;
+  `<text x="150" y="403" text-anchor="middle" font-size="9" fill="#a9add0" letter-spacing="1.6" font-family="'Gowun Dodum',sans-serif">${c[1].toUpperCase()}</text></svg>`);
 }
 function backSvg(){
   const R=rng(7);let s='';
@@ -403,11 +404,12 @@ function renderTabs(){
   else if(st.tab===3){p.appendChild(el('h3',null,'또 이런 뜻도 있어요'));const u=el('ul');c[8].forEach(x=>u.appendChild(el('li',null,x)));p.appendChild(u)}
   else{
     p.appendChild(el('h3',null,me?'짝과 마음 나누기':'친구에게 건네기'));
-    const o=el('ol');(three?['세 장을 지나온 나, 지금의 나, 다가올 나 순서로 이어서 읽어요.','세 장 중 지금 가장 마음에 닿는 카드는 무엇인가요?','다가올 나에게 해 주고 싶은 말을 한 줄로 써요.']:me?['이 카드를 보니 요즘 어떤 일이 떠오르나요?','카드의 말 중 가장 마음에 닿은 한 문장은 무엇인가요?','짝의 이야기를 끝까지 듣고, 따뜻한 한마디를 건네요.']:['카드를 친구에게 보여 주고 메시지를 읽어 줘요.','친구는 떠오른 일을 말하고 싶은 만큼만 이야기해요.','친구에게 해 주고 싶은 응원을 한 줄로 써요.']).forEach(x=>o.appendChild(el('li',null,x)));p.appendChild(o);
+    const o=el('ol');(three?['세 장을 지나온 나, 지금의 나, 다가올 나 순서로 이어서 읽어요.','세 장 중 지금 가장 마음에 닿는 카드는 무엇인가요?','다가올 나에게 해 주고 싶은 말을 한 줄로 써요.']:me?['이 카드를 보니 요즘 어떤 일이 떠오르나요?','카드의 말 중 가장 마음에 닿은 한 문장은 무엇인가요?','짝의 이야기를 끝까지 듣고, 따뜻한 한마디를 말로 건네요.']:['카드를 친구에게 보여 주고 메시지를 읽어 줘요.','친구는 떠오른 일을 말하고 싶은 만큼만 이야기해요.','친구에게 해 주고 싶은 응원을 한 줄로 써요.']).forEach(x=>o.appendChild(el('li',null,x)));p.appendChild(o);
     p.appendChild(el('div','hint','말하고 싶지 않은 이야기는 하지 않아도 괜찮아요. 들은 이야기는 우리 둘만 알아요.'));
+    p.appendChild(el('div','hint',me?'아래 칸은 나에게 쓰는 한 줄이에요. 쓴 뒤 ‘달빛 엽서로 보기’를 눌러 화면을 짝에게 보여 주세요.':'쓴 뒤 ‘달빛 엽서로 보기’를 눌러 화면을 친구에게 보여 주세요.'));
     const ta=el('textarea');ta.id='my-line';ta.maxLength=80;ta.placeholder=three?'다가올 나에게 건네는 한 줄을 써 보세요':me?'달이 나에게 해 준 말을 한 줄로 써 보세요':'친구에게 건네는 한 줄을 써 보세요';ta.value=st.line;ta.setAttribute('aria-label','한 줄 쓰기');ta.oninput=()=>st.line=ta.value;p.appendChild(ta);
     const row=el('div');const b=el('button','btn small','달빛 엽서로 보기');b.onclick=postcard;row.appendChild(b);p.appendChild(row);
-    p.appendChild(el('div','hint','쓴 글은 이 화면에만 보이고 어디에도 저장되지 않아요.'));
+    p.appendChild(el('div','hint','쓴 글은 어디에도 저장되지 않아요. 간직하고 싶으면 엽서에서 이미지로 내려받으세요.'));
   }
   $('#b-prev').disabled=st.tab===0;$('#b-next').disabled=st.tab===TABS.length-1;
 }
@@ -415,7 +417,32 @@ function postcard(){
   const c=CARDS[st.card];$('#post-pic').innerHTML=art(st.card);
   $('#post-q').textContent='“'+c[5]+'”';$('#post-mine').textContent=st.line.trim()||c[3];
   $('#post-sig').textContent=(String(st.card+1).padStart(2,'0')+' '+c[0]+' · ')+(st.mode!=='friend'?'달이 나에게 · 화면을 짝에게 보여 주세요':'내가 친구에게 · 화면을 친구에게 보여 주세요');
-  $('#post').classList.add('on');
+  $('#save-msg').textContent='';$('#post').classList.add('on');
+}
+function wrap(x,text,max){const out=[];let line='';for(const w of text.split(/\s+/)){const t=line?line+' '+w:w;if(x.measureText(t).width<=max){line=t;continue}if(line)out.push(line);line=w;while(x.measureText(line).width>max){let k=line.length-1;while(k>1&&x.measureText(line.slice(0,k)).width>max)k--;out.push(line.slice(0,k));line=line.slice(k)}}if(line)out.push(line);return out}
+/* 엽서를 1080×1500 PNG로 그려 내려받는다 (글자는 캔버스에 직접 써서 화면과 같은 서체를 쓴다) */
+async function savePost(){
+  const btn=$('#b-save'),msg=$('#save-msg');btn.disabled=true;msg.textContent='이미지를 만드는 중이에요.';
+  try{
+    const i=st.card,c=CARDS[i],a=c[2],W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    try{await Promise.all([document.fonts.load('700 40px "Gowun Batang"'),document.fonts.load('28px "Gowun Dodum"')])}catch(e){}
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a2058');g.addColorStop(1,'#060818');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='#e3c77a';x.lineWidth=3;x.strokeRect(24,24,W-48,H-48);
+    const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(i,true).replace('viewBox','width="600" height="840" viewBox'))});
+    const X=270,Y=80,k=1.8;x.save();x.beginPath();if(x.roundRect)x.roundRect(X,Y,540,756,26);else x.rect(X,Y,540,756);x.clip();x.drawImage(img,X,Y,540,756);x.restore();
+    const D='"Gowun Batang","Nanum Myeongjo",serif',B='"Gowun Dodum","Noto Sans KR",sans-serif';
+    x.fillStyle='#e3c77a';x.textAlign='left';x.font=`700 27px ${D}`;x.fillText(String(i+1).padStart(2,'0'),X+30*k,Y+40*k);
+    x.textAlign='center';if(a.z!=null){x.font='36px serif';x.fillText(ZG[a.z]+'\uFE0E',X+268*k,Y+40*k)}
+    x.fillStyle='#f3ecd8';x.font=`700 38px ${D}`;x.fillText(c[0],X+150*k,Y+386*k);
+    x.fillStyle='#a9add0';x.font=`16px ${B}`;if('letterSpacing' in x)x.letterSpacing='3px';x.fillText(c[1].toUpperCase(),X+150*k,Y+403*k);if('letterSpacing' in x)x.letterSpacing='0px';
+    let y=930;x.fillStyle='#e3c77a';x.font=`700 40px ${D}`;wrap(x,'“'+c[5]+'”',900).forEach(l=>{x.fillText(l,W/2,y);y+=58});
+    const mine=st.line.trim()||c[3],big=mine.length<=30;y+=30;x.fillStyle='#f3ecd8';x.font=`700 ${big?54:42}px ${D}`;wrap(x,mine,900).forEach(l=>{x.fillText(l,W/2,y);y+=big?76:60});
+    x.fillStyle='#a9add0';x.font=`28px ${B}`;x.fillText('달이 전해 준 메시지 · '+(st.mode!=='friend'?'달이 나에게':'내가 친구에게'),W/2,H-70);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png')),u=URL.createObjectURL(blob),l=document.createElement('a');
+    l.href=u;l.download=`달카드_${String(i+1).padStart(2,'0')}_${c[0].replace(/[^가-힣A-Za-z0-9]+/g,'')}.png`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    msg.textContent='이미지를 만들었어요. 내려받기 폴더에 없으면 화면 캡처를 이용해 주세요.';
+  }catch(e){msg.textContent='이 화면에서는 이미지를 만들 수 없어요. 화면 캡처를 이용해 주세요.'}
+  btn.disabled=false;
 }
 function gallery(){
   const g=$('#grid');if(!g.children.length)CARDS.forEach((_,i)=>{const b=el('button');b.innerHTML=art(i);b.setAttribute('aria-label',(i+1)+'번 '+CARDS[i][0]+' 카드 읽기');b.onclick=()=>openCard(i,false);g.appendChild(b)});
@@ -425,6 +452,7 @@ $('#fan').innerHTML=art(1)+art(4)+art(24);
 $('#b-start').onclick=()=>show('v-ready');
 $('#b-home').onclick=()=>show('v-cover');
 $('#b-gallery').onclick=gallery;
+$('#b-save').onclick=savePost;
 $('#b-shuffle').onclick=deal;
 $('#b-again').onclick=()=>{deal();show('v-draw')};
 $('#b-prev').onclick=()=>{if(st.tab>0){st.tab--;renderTabs()}};
