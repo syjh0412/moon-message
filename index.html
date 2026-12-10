@@ -156,7 +156,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #pane li{font-size:max(16px,calc(var(--u)*38));display:flex;gap:calc(var(--u)*24);align-items:baseline}
 #pane ol li::before{counter-increment:n;content:counter(n);font-family:var(--disp);color:var(--gold);font-size:1.2em;min-width:1em}
 #pane ul li::before{content:"☾";color:var(--gold)}
-#pane textarea{font:inherit;font-size:max(16px,calc(var(--u)*34));width:100%;min-height:calc(var(--u)*130);background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--u)*18);padding:calc(var(--u)*18) calc(var(--u)*24);resize:vertical}
+#pane .feels{display:flex;flex-wrap:wrap;gap:calc(var(--u)*10)}
+#pane .feels button{font-size:max(13px,calc(var(--u)*26));padding:calc(var(--u)*8) calc(var(--u)*20);border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+#pane .feels button[aria-pressed=true]{background:var(--gold);color:#1a1640;border-color:var(--gold);font-weight:700}
+#pane textarea{font:inherit;font-size:max(16px,calc(var(--u)*34));width:100%;min-height:calc(var(--u)*70);background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--u)*18);padding:calc(var(--u)*18) calc(var(--u)*24);resize:vertical}
 #pane .role{font-family:var(--disp);font-weight:700;color:var(--gold);font-size:max(14px,calc(var(--u)*30))}
 .sendrow{display:flex;gap:calc(var(--u)*14);flex-wrap:wrap;align-items:center}
 #pane input{font:inherit;font-size:max(14px,calc(var(--u)*28));width:5.2em;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--u)*14);padding:calc(var(--u)*10) calc(var(--u)*16)}
@@ -242,10 +245,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <pre id="gas-code">function doPost(e) {
   var d = JSON.parse(e.postData.contents);
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식']);
+  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식', '마음']);
   var t = String(d.line || '').slice(0, 200);
   if (/^[=+\-@]/.test(t)) t = "'" + t;
-  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || '')]);
+  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || ''), String(d.feel || '')]);
   return ContentService.createTextOutput('ok');
 }</pre>
     <div><button class="btn ghost small" id="b-copy-code">코드 복사</button></div>
@@ -262,6 +265,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <div class="words">
       <div class="q" id="post-q"></div>
       <div class="mine" id="post-mine"></div>
+      <div class="sig" id="post-feel" style="color:var(--gold)"></div>
       <div class="sig" id="post-sig"></div>
       <div class="sig">카드 번호와 이름을 기억해 두었다가, 집에서 가족과 함께 ‘카드 40장 보기’에서 다시 열어 읽고 응원 한마디를 주고받아 보세요.</div>
       <div style="display:flex;gap:calc(var(--u)*14);flex-wrap:wrap"><button class="btn small" id="b-save">이미지로 내려받기</button><button class="btn ghost small" id="b-print">인쇄하기</button><button class="btn ghost small" data-close>닫기</button></div>
@@ -435,8 +439,9 @@ function backSvg(){
 const CONFIG={sheetUrl:''};
 const SHEET=(()=>{try{const id=new URLSearchParams(location.search).get('s');if(id&&/^[\w-]{20,}$/.test(id))return'https://script.google.com/macros/s/'+id+'/exec'}catch(e){}return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CONFIG.sheetUrl)?CONFIG.sheetUrl:''})();
 const $=s=>document.querySelector(s),BACK=`url("data:image/svg+xml,${encodeURIComponent(backSvg())}")`;
-const st={mode:'me',card:0,tab:0,line:'',spread:[],pos:0};
+const st={mode:'me',card:0,tab:0,line:'',feel:[],spread:[],pos:0};
 const POS=['지나온 나','지금의 나','다가올 나'];
+const FEELS=['설레요','기뻐요','편안해요','고마워요','뿌듯해요','걱정돼요','속상해요','지쳤어요','외로워요','화나요','잘 모르겠어요'];
 const ALLTABS=['달의 메시지','이렇게 해 봐요','달의 속삭임','또 이런 뜻','마음 나누기','한 줄 엽서'];let TABS=ALLTABS;
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));closeSheets();stopSpeak();if(v==='v-draw')fitDeck()}
 /* 화면 크기에 맞춰 40장이 가로·세로 모두 넘치지 않는 열 수와 카드 크기를 고른다 */
@@ -457,14 +462,14 @@ function deal(){
   order.forEach((ci,k)=>{const b=document.createElement('button');b.style.backgroundImage=BACK;b.style.animationDelay=(k*18)+'ms';b.setAttribute('aria-label','뒤집힌 카드 '+(k+1));
     b.onclick=()=>{if(d.classList.contains('chosen')||b.classList.contains('pick'))return;b.classList.add('pick');chime([659.25]);
       if(st.mode==='three'){st.spread.push(ci);if(st.spread.length<3){drawHead();return}}else st.spread=[ci];
-      d.classList.add('chosen');setTimeout(()=>{st.pos=0;st.line='';openCard(st.spread[0],'slow',true)},1500)};d.appendChild(b)});
+      d.classList.add('chosen');setTimeout(()=>{st.pos=0;st.line='';st.feel=[];openCard(st.spread[0],'slow',true)},1500)};d.appendChild(b)});
   st.spread=[];drawHead();
 }
 function drawHead(){
   $('#draw-h').textContent=st.mode==='three'?`‘${POS[st.spread.length]}’ 카드를 골라요 (${st.spread.length+1}/3)`:st.mode==='class'?'우리 반에게 달이 건네는 한 장을 골라요':st.mode==='me'?'새 학년을 앞둔 나를 떠올리며, 마음이 끌리는 한 장을 골라요':'친구를 떠올리며, 친구에게 건넬 한 장을 골라요';
 }
 function openCard(i,flip,keep,today){
-  if(!keep){st.spread=[i];st.pos=0;st.line=''}
+  if(!keep){st.spread=[i];st.pos=0;st.line='';st.feel=[]}
   st.today=today||null;$('#v-read').classList.toggle('board',st.mode==='class');
   st.card=i;st.tab=0;
   const sp=$('#spread');sp.innerHTML='';
@@ -499,8 +504,13 @@ function renderTabs(){
     p.appendChild(el('div','hint','말하고 싶지 않은 이야기는 하지 않아도 괜찮아요. 들은 이야기는 우리 둘만 알아요.'));
   }
   else{
-    p.appendChild(el('h3',null,three?'다가올 나에게 한 줄':me?'달이 나에게 해 준 말, 한 줄로':'친구에게 건네는 한 줄'));
-    p.appendChild(el('div','hint',me?'쓴 뒤 ‘달빛 엽서로 보기’를 눌러 화면을 짝에게 보여 주세요.':'쓴 뒤 ‘달빛 엽서로 보기’를 눌러 화면을 친구에게 보여 주세요.'));
+    p.appendChild(el('h3',null,three?'지금 내 마음, 그리고 다가올 나에게':me?'지금 내 마음, 그리고 달이 해 준 말':'친구에게 건네는 한 줄'));
+    if(me){
+      p.appendChild(el('div','role','카드를 읽고 난 지금 내 마음은? (두 개까지)'));
+      const fr=el('div','feels');FEELS.forEach(f=>{const b=el('button',null,f);b.setAttribute('aria-pressed',st.feel.includes(f));
+        b.onclick=()=>{const k=st.feel.indexOf(f);if(k>=0)st.feel.splice(k,1);else{st.feel.push(f);if(st.feel.length>2)st.feel.shift()}fr.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',st.feel.includes(x.textContent)))};fr.appendChild(b)});
+      p.appendChild(fr);
+    }else p.appendChild(el('div','hint','쓴 뒤 ‘달빛 엽서로 보기’를 눌러 화면을 친구에게 보여 주세요.'));
     const ta=el('textarea');ta.id='my-line';ta.maxLength=80;ta.placeholder=three?'다가올 나에게 건네는 한 줄을 써 보세요':me?'달이 나에게 해 준 말을 한 줄로 써 보세요':'친구에게 건네는 한 줄을 써 보세요';ta.value=st.line;ta.setAttribute('aria-label','한 줄 쓰기');ta.oninput=()=>st.line=ta.value;p.appendChild(ta);
     const row=el('div','sendrow');const b=el('button','btn small','달빛 엽서로 보기');b.onclick=postcard;row.appendChild(b);
     if(SHEET){
@@ -509,27 +519,29 @@ function renderTabs(){
       sb.onclick=()=>sendLine(ib.value,inn.value,sb,ms);[ib,inn,sb,ms].forEach(e=>row.appendChild(e));
     }
     p.appendChild(row);
-    p.appendChild(el('div','hint',SHEET?'‘선생님께 보내기’를 누를 때만 반·번호·카드·쓴 글이 선생님께 전해져요. 누르지 않으면 어디에도 저장되지 않아요.':'쓴 글은 어디에도 저장되지 않아요. 간직하고 싶으면 엽서에서 이미지로 내려받으세요.'));
+    p.appendChild(el('div','hint',SHEET?'‘선생님께 보내기’를 누를 때만 반·번호·카드·고른 마음·쓴 글이 선생님께 전해져요. 누르지 않으면 어디에도 저장되지 않아요.':'쓴 글은 어디에도 저장되지 않아요. 간직하고 싶으면 엽서에서 이미지로 내려받으세요.'));
   }
   $('#b-prev').disabled=st.tab===0;$('#b-next').disabled=st.tab===TABS.length-1;
 }
 function loadWho(){try{return JSON.parse(localStorage.getItem('moon-msg-who'))||{}}catch(e){return{}}}
 async function sendLine(ban,num,btn,ms){
   const line=st.line.trim(),c=CARDS[st.card];
+  const feel=st.feel.join(', ');
   if(!line){ms.textContent='먼저 한 줄을 써 주세요.';return}
   if(!(ban>0&&num>0)){ms.textContent='반과 번호를 적어 주세요.';return}
-  if(st.sent===st.card+'|'+line){ms.textContent='이미 보낸 글이에요.';return}
+  if(st.sent===st.card+'|'+feel+'|'+line){ms.textContent='이미 보낸 글이에요.';return}
   try{localStorage.setItem('moon-msg-who',JSON.stringify({ban,num}))}catch(e){}
   btn.disabled=true;ms.textContent='보내는 중이에요.';
   try{
-    await fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ban:+ban,num:+num,no:st.card+1,card:c[0],line:line.slice(0,80),mode:st.spread.length===3?'세 장 뽑기':st.mode==='friend'?'친구에게':'나에게'})});
-    st.sent=st.card+'|'+line;ms.textContent='선생님께 보냈어요.';
+    await fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ban:+ban,num:+num,no:st.card+1,card:c[0],line:line.slice(0,80),feel,mode:st.spread.length===3?'세 장 뽑기':st.mode==='friend'?'친구에게':'나에게'})});
+    st.sent=st.card+'|'+feel+'|'+line;ms.textContent='선생님께 보냈어요.';
   }catch(e){ms.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
   btn.disabled=false;
 }
 function postcard(){
   const c=CARDS[st.card];$('#post-pic').innerHTML=art(st.card);
   $('#post-q').textContent='“'+c[5]+'”';$('#post-mine').textContent=st.line.trim()||c[3];
+  $('#post-feel').textContent=st.feel.length&&st.mode!=='friend'?'지금 내 마음 · '+st.feel.join(' · '):'';
   $('#post-sig').textContent=(String(st.card+1).padStart(2,'0')+' '+c[0]+' · ')+(st.mode!=='friend'?'달이 나에게 · 화면을 짝에게 보여 주세요':'내가 친구에게 · 화면을 친구에게 보여 주세요');
   $('#save-msg').textContent='';$('#post').classList.add('on');
 }
@@ -550,6 +562,7 @@ async function makePost(light){
     x.fillStyle='#a9add0';x.font=`16px ${B}`;if('letterSpacing' in x)x.letterSpacing='3px';x.fillText(c[1].toUpperCase(),X+150*k,Y+403*k);if('letterSpacing' in x)x.letterSpacing='0px';
     let y=930;x.fillStyle=GOLD;x.font=`700 40px ${D}`;wrap(x,'“'+c[5]+'”',900).forEach(l=>{x.fillText(l,W/2,y);y+=58});
     const mine=st.line.trim()||c[3],big=mine.length<=30;y+=30;x.fillStyle=INK;x.font=`700 ${big?54:42}px ${D}`;wrap(x,mine,900).forEach(l=>{x.fillText(l,W/2,y);y+=big?76:60});
+    if(st.feel.length&&st.mode!=='friend'){x.fillStyle=GOLD;x.font=`30px ${B}`;x.fillText('지금 내 마음 · '+st.feel.join(' · '),W/2,y+4)}
     x.fillStyle=MUTE;x.font=`28px ${B}`;x.fillText('달이 전해 준 메시지 · '+(st.mode!=='friend'?'달이 나에게':'내가 친구에게'),W/2,H-70);
     return cv;
 }
