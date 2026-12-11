@@ -245,10 +245,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <pre id="gas-code">function doPost(e) {
   var d = JSON.parse(e.postData.contents);
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식', '마음']);
+  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식', '마음', '이름']);
   var t = String(d.line || '').slice(0, 200);
   if (/^[=+\-@]/.test(t)) t = "'" + t;
-  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || ''), String(d.feel || '')]);
+  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || ''), String(d.feel || ''), String(d.name || '').slice(0, 20)]);
   return ContentService.createTextOutput('ok');
 }</pre>
     <div><button class="btn ghost small" id="b-copy-code">코드 복사</button></div>
@@ -256,7 +256,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <input id="gas-url" type="url" placeholder="https://script.google.com/macros/s/…/exec">
     <div class="out" id="class-link" aria-live="polite"></div>
     <div><button class="btn small" id="b-copy-link" disabled>학급용 주소 복사</button></div>
-    <p class="hint" style="color:var(--mute)">학급용 주소로 들어온 학생에게는 ‘한 줄 엽서’ 탭에 반·번호 칸과 ‘선생님께 보내기’ 버튼이 보입니다. 속마음을 쓰는 활동이니, 선생님이 읽는다는 것을 수업 전에 미리 알려 주세요.</p>
+    <p class="hint" style="color:var(--mute)">학급용 주소로 들어온 학생에게는 ‘한 줄 엽서’ 탭에 반·번호·이름 칸과 ‘선생님께 보내기’ 버튼이 보입니다. 속마음을 쓰는 활동이니, 선생님이 읽는다는 것을 수업 전에 미리 알려 주세요.</p>
   </div>
 </div>
 <div class="sheet" id="post" role="dialog" aria-label="달빛 엽서">
@@ -514,26 +514,28 @@ function renderTabs(){
     const ta=el('textarea');ta.id='my-line';ta.maxLength=80;ta.placeholder=three?'다가올 나에게 건네는 한 줄을 써 보세요':me?'달이 나에게 해 준 말을 한 줄로 써 보세요':'친구에게 건네는 한 줄을 써 보세요';ta.value=st.line;ta.setAttribute('aria-label','한 줄 쓰기');ta.oninput=()=>st.line=ta.value;p.appendChild(ta);
     const row=el('div','sendrow');const b=el('button','btn small','달빛 엽서로 보기');b.onclick=postcard;row.appendChild(b);
     if(SHEET){
-      const who=loadWho(),mk=(id,ph,v)=>{const i=el('input');i.id=id;i.type='number';i.min=1;i.max=99;i.placeholder=ph;i.value=v||'';i.setAttribute('aria-label',ph);return i};
+      if(!st.who)st.who=Object.assign({name:''},loadWho());const who=st.who,mk=(id,ph,v)=>{const i=el('input');i.id=id;i.type='number';i.min=1;i.max=99;i.placeholder=ph;i.value=v||'';i.setAttribute('aria-label',ph);return i};
       const ib=mk('who-ban','반',who.ban),inn=mk('who-num','번호',who.num),sb=el('button','btn ghost small','선생님께 보내기'),ms=el('span','hint');ms.setAttribute('aria-live','polite');
-      sb.onclick=()=>sendLine(ib.value,inn.value,sb,ms);[ib,inn,sb,ms].forEach(e=>row.appendChild(e));
+      const nm=el('input');nm.id='who-name';nm.type='text';nm.maxLength=10;nm.placeholder='이름';nm.value=who.name||'';nm.setAttribute('aria-label','이름');nm.autocomplete='off';nm.style.width='7em';
+      ib.oninput=()=>who.ban=ib.value;inn.oninput=()=>who.num=inn.value;nm.oninput=()=>who.name=nm.value;
+      sb.onclick=()=>sendLine(ib.value,inn.value,nm.value.trim(),sb,ms);[ib,inn,nm,sb,ms].forEach(e=>row.appendChild(e));
     }
     p.appendChild(row);
-    p.appendChild(el('div','hint',SHEET?'‘선생님께 보내기’를 누를 때만 반·번호·카드·고른 마음·쓴 글이 선생님께 전해져요. 누르지 않으면 어디에도 저장되지 않아요.':'쓴 글은 어디에도 저장되지 않아요. 간직하고 싶으면 엽서에서 이미지로 내려받으세요.'));
+    p.appendChild(el('div','hint',SHEET?'‘선생님께 보내기’를 누를 때만 이 내용이 선생님께 전해져요.':'쓴 글은 어디에도 저장되지 않아요. 간직하고 싶으면 엽서에서 이미지로 내려받으세요.'));
   }
   $('#b-prev').disabled=st.tab===0;$('#b-next').disabled=st.tab===TABS.length-1;
 }
 function loadWho(){try{return JSON.parse(localStorage.getItem('moon-msg-who'))||{}}catch(e){return{}}}
-async function sendLine(ban,num,btn,ms){
+async function sendLine(ban,num,name,btn,ms){
   const line=st.line.trim(),c=CARDS[st.card];
   const feel=st.feel.join(', ');
   if(!line){ms.textContent='먼저 한 줄을 써 주세요.';return}
-  if(!(ban>0&&num>0)){ms.textContent='반과 번호를 적어 주세요.';return}
+  if(!(ban>0&&num>0&&name)){ms.textContent='반, 번호, 이름을 적어 주세요.';return}
   if(st.sent===st.card+'|'+feel+'|'+line){ms.textContent='이미 보낸 글이에요.';return}
   try{localStorage.setItem('moon-msg-who',JSON.stringify({ban,num}))}catch(e){}
   btn.disabled=true;ms.textContent='보내는 중이에요.';
   try{
-    await fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ban:+ban,num:+num,no:st.card+1,card:c[0],line:line.slice(0,80),feel,mode:st.spread.length===3?'세 장 뽑기':st.mode==='friend'?'친구에게':'나에게'})});
+    await fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ban:+ban,num:+num,name:name.slice(0,10),no:st.card+1,card:c[0],line:line.slice(0,80),feel,mode:st.spread.length===3?'세 장 뽑기':st.mode==='friend'?'친구에게':'나에게'})});
     st.sent=st.card+'|'+feel+'|'+line;ms.textContent='선생님께 보냈어요.';
   }catch(e){ms.textContent='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
   btn.disabled=false;

@@ -168,10 +168,10 @@ header .lead{font-size:1.15rem;max-width:36em}
     <pre id="gas">function doPost(e) {
   var d = JSON.parse(e.postData.contents);
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식', '마음']);
+  if (sh.getLastRow() === 0) sh.appendRow(['시각', '반', '번호', '카드 번호', '카드', '쓴 글', '뽑기 방식', '마음', '이름']);
   var t = String(d.line || '').slice(0, 200);
   if (/^[=+\-@]/.test(t)) t = "'" + t;
-  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || ''), String(d.feel || '')]);
+  sh.appendRow([new Date(), Number(d.ban) || '', Number(d.num) || '', Number(d.no) || '', String(d.card || ''), t, String(d.mode || ''), String(d.feel || ''), String(d.name || '').slice(0, 20)]);
   return ContentService.createTextOutput('ok');
 }</pre>
   </div>
@@ -191,7 +191,7 @@ header .lead{font-size:1.15rem;max-width:36em}
   </div>
 </div></div>
 <p>같은 설정 화면이 앱 안에도 있습니다. 주소 뒤에 <code>?teacher</code>를 붙인 <a href="https://syjh0412.github.io/moon-message/?teacher" target="_blank" rel="noopener">선생님용 주소</a>로 들어가면 첫 화면의 시작 버튼 밑에 나타납니다.</p>
-<p>학급용 주소로 들어온 학생에게는 ‘한 줄 엽서’ 탭에 반·번호 칸과 <b>선생님께 보내기</b> 버튼이 나타납니다. 학생이 이 버튼을 누른 글만 선생님의 시트에 시각, 반, 번호, 카드, 쓴 글, 뽑기 방식, 고른 마음으로 쌓입니다. 글은 그 선생님의 시트로만 갑니다.</p>
+<p>학급용 주소로 들어온 학생에게는 ‘한 줄 엽서’ 탭에 반·번호·이름 칸과 <b>선생님께 보내기</b> 버튼이 나타납니다. 학생이 이 버튼을 누른 글만 선생님의 시트에 시각, 반, 번호, 카드, 쓴 글, 뽑기 방식, 고른 마음, 이름으로 쌓입니다. 글은 그 선생님의 시트로만 갑니다.</p>
 <p>속마음을 쓰는 활동이니, 선생님이 읽는다는 것을 수업 전에 학생에게 미리 알려 주세요. 그리고 첫 수업 전에 직접 한 번 보내 시트에 줄이 생기는지 확인해 주세요. 배포 설정이 틀려도 학생 화면에는 “보냈어요”라고 뜹니다.</p>
 
 <h2>알아 두실 점</h2>
