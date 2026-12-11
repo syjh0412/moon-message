@@ -216,13 +216,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #breath.on .moonb{animation:breathe 8s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.55);opacity:.75}50%{transform:scale(1);opacity:1}}
 #breath h2{font-size:max(26px,calc(var(--u)*76))}
+#breath .why{max-width:26em;color:var(--ink);opacity:.85;font-size:max(14px,calc(var(--u)*30));margin:0}
+#breath .acts{display:flex;gap:calc(var(--u)*14);flex-wrap:wrap;justify-content:center}
+#breath.done .moonb{animation:none;transform:scale(.8)}
+#breath{gap:calc(var(--u)*32)}
 #breath .n{color:var(--mute);font-size:max(14px,calc(var(--u)*30))}
 </style>
 <div class="sheet" id="breath" role="dialog" aria-label="달과 함께 숨 쉬기">
   <div class="moonb" aria-hidden="true"></div>
   <h2 id="breath-t" aria-live="polite">들이쉬어요</h2>
   <div class="n" id="breath-n">1 / 3</div>
-  <button class="btn ghost small" data-close>그만하기</button>
+  <p class="why">천천히 깊게 숨 쉬면 심장 박동이 차분해지고, 긴장한 몸과 마음이 풀려요.</p>
+  <div class="acts">
+    <button class="btn small" id="breath-again" hidden>세 번 더 하기</button>
+    <button class="btn ghost small" id="breath-music" aria-pressed="true">음악 끄기</button>
+    <button class="btn ghost small" id="breath-stop" data-close>그만하기</button>
+  </div>
 </div>
 <style>
 #setup .body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:calc(var(--u)*20);max-width:calc(var(--u)*1500);font-size:max(14px,calc(var(--u)*28))}
@@ -454,7 +463,7 @@ function fitDeck(){
   d.style.setProperty('--g',g+'px');d.style.setProperty('--c',best[0]);d.style.setProperty('--w',Math.floor(best[1]*.96)+'px');
 }
 addEventListener('resize',fitDeck);
-function closeSheets(){clearInterval(st.bt);document.querySelectorAll('.sheet').forEach(e=>e.classList.remove('on'))}
+function closeSheets(){clearInterval(st.bt);if(window.stopMed)stopMed(true);document.querySelectorAll('.sheet').forEach(e=>e.classList.remove('on'))}
 function deal(){
   const order=CARDS.map((_,i)=>i),R=Math.random;
   for(let i=order.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -619,10 +628,39 @@ function swoosh(){if(!soundOn)return;try{const a=audio(),n=Math.floor(a.sampleRa
 $('#b-sound').onclick=()=>{const b=$('#b-sound');try{soundOn=!soundOn;if(soundOn){startAmb();chime([523.25])}else stopAmb()}catch(e){soundOn=false}b.textContent=soundOn?'소리 끄기':'소리 켜기';b.setAttribute('aria-pressed',soundOn)};
 $('#b-full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
 /* ── 달과 함께 숨 쉬기: 4초 들이쉬고 4초 내쉬기를 세 번 ── */
-$('#b-breath').onclick=()=>{
-  closeSheets();let k=0;const step=()=>{if(k>=6){closeSheets();return}$('#breath-t').textContent=k%2?'내쉬어요':'들이쉬어요';$('#breath-n').textContent=(Math.floor(k/2)+1)+' / 3';if(k%2===0)chime([392],.07);k++};
-  step();$('#breath').classList.add('on');st.bt=setInterval(step,4000);
-};
+/* 명상 음악: 낮은 화음 위에 5음 음계의 종소리가 드문드문 울린다. 파일 없이 Web Audio로 만든다 */
+let med=null,medOn=true,ambWas=false;
+function startMed(){
+  if(med||!medOn)return;
+  try{
+    const a=audio(),out=a.createGain(),lp=a.createBiquadFilter(),dl=a.createDelay(1),fb=a.createGain();
+    out.gain.value=0;out.gain.linearRampToValueAtTime(.5,a.currentTime+2.5);out.connect(a.destination);
+    lp.type='lowpass';lp.frequency.value=1400;lp.connect(out);dl.delayTime.value=.42;fb.gain.value=.38;dl.connect(fb);fb.connect(dl);dl.connect(lp);
+    const pad=[98,146.83,196,246.94,293.66].map((fr,k)=>{const o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+      o.type='sine';o.frequency.value=fr;o.detune.value=(k-2)*3;g.gain.value=.07;l.frequency.value=.04+.02*k;lg.gain.value=.045;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start();return[o,l]});
+    const notes=[392,440,493.88,587.33,659.25,783.99];
+    const bell=()=>{if(!med)return;const t=a.currentTime,f=notes[Math.floor(Math.random()*notes.length)];
+      [[f,.085],[f*2,.02]].forEach(([fr,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+5);o.connect(g);g.connect(lp);g.connect(dl);o.start(t);o.stop(t+5.2)})};
+    med={out,pad,timer:setInterval(bell,3300)};setTimeout(bell,900);
+  }catch(e){med=null}
+}
+function stopMed(restore){
+  if(med){const m=med;med=null;clearInterval(m.timer);try{m.out.gain.cancelScheduledValues(AC.currentTime);m.out.gain.setTargetAtTime(0,AC.currentTime,.5)}catch(e){}setTimeout(()=>m.pad.forEach(p=>p.forEach(o=>{try{o.stop()}catch(e){}})),2500)}
+  if(restore&&ambWas){ambWas=false;if(soundOn&&!amb)startAmb()}
+}
+/* ── 달과 함께 숨 쉬기: 4초 들이쉬고 4초 내쉬기를 세 번. 끝나면 더 할지 고른다 ── */
+function breathe(){
+  clearInterval(st.bt);const B=$('#breath');let k=0;
+  B.classList.remove('done');$('#breath-again').hidden=true;$('#breath-stop').textContent='그만하기';
+  B.classList.remove('on');void B.offsetWidth;  /* 달 움직임을 처음부터 다시 */
+  const step=()=>{
+    if(k>=6){clearInterval(st.bt);B.classList.add('done');$('#breath-t').textContent='잘했어요';$('#breath-n').textContent='세 번을 마쳤어요';$('#breath-again').hidden=false;$('#breath-stop').textContent='마치기';return}
+    $('#breath-t').textContent=k%2?'내쉬어요':'들이쉬어요';$('#breath-n').textContent=(Math.floor(k/2)+1)+' / 3';k++};
+  step();B.classList.add('on');st.bt=setInterval(step,4000);
+}
+$('#b-breath').onclick=()=>{closeSheets();if(amb){ambWas=true;stopAmb()}startMed();breathe()};
+$('#breath-again').onclick=breathe;
+$('#breath-music').onclick=()=>{medOn=!medOn;if(medOn)startMed();else stopMed();const b=$('#breath-music');b.textContent=medOn?'음악 끄기':'음악 켜기';b.setAttribute('aria-pressed',medOn)};
 /* ── 읽어 주기: 기기에 들어 있는 한국어 음성으로 지금 보이는 글을 읽는다 ── */
 const canSpeak='speechSynthesis' in window;
 function stopSpeak(){if(canSpeak)speechSynthesis.cancel();const b=$('#b-speak');if(b)b.textContent='읽어 주기'}
